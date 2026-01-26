@@ -8,7 +8,19 @@ This repository documents working solutions for common touchpad issues on Linux 
 
 ## Devices
 
-- [ThinkPad with Goodix GXTP5440 Touchpad](devices/thinkpad-goodix-gxtp5440.md) - Fedora 43
+| Device ID | Hardware | Distribution | Documentation |
+|-----------|----------|--------------|---------------|
+| `GXTP5440:00 27C6:0F91` | ThinkPad Goodix I2C Touchpad | Fedora 43 | [View Fix](devices/thinkpad-goodix-gxtp5440.md) |
+
+### Find Your Device ID
+
+```bash
+# List all input devices
+xinput list
+
+# Or check dmesg for touchpad info
+dmesg | grep -i touchpad
+```
 
 ## Contributing
 
@@ -19,11 +31,16 @@ Feel free to contribute fixes for other devices. Please include:
 - Verification procedures
 - Rollback instructions
 
+## License
+
+MIT License - See [LICENSE](LICENSE) file for details.
+
 ## Structure
 
 ```
 .
 ├── README.md
+├── LICENSE
 └── devices/
     └── thinkpad-goodix-gxtp5440.md
 ```
