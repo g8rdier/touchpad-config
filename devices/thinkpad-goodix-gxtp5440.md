@@ -1,0 +1,120 @@
+# Goodix Touchpad Fix - ThinkPad GXTP5440
+
+**Date:** 2026-01-26
+**Device:** ThinkPad with GXTP5440:00 27C6:0F91 Touchpad
+**OS:** Fedora 43 Workstation (Wayland)
+
+## Problem
+
+Buggy touchpad behavior - cursor jumps or gets stuck when selecting text.
+
+## Applied Fixes
+
+### 1. GNOME Touchpad Settings (Wayland)
+
+```bash
+# Reduced speed for better precision
+gsettings set org.gnome.desktop.peripherals.touchpad speed -0.15
+
+# Set acceleration profile to "flat" (more consistent movement)
+gsettings set org.gnome.desktop.peripherals.touchpad accel-profile 'flat'
+```
+
+**Immediately active** - No reboot required
+
+### 2. Disable Runtime Power Management
+
+File: `/etc/udev/rules.d/90-goodix-touchpad.rules`
+```
+ACTION=="add", SUBSYSTEM=="i2c", DRIVER=="i2c_hid_acpi", ATTR{name}=="GXTP5440:00", ATTR{power/control}="on"
+```
+
+Activate with:
+```bash
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+**Purpose:** Prevents touchpad from entering power-saving mode (known issue with Goodix I2C touchpads)
+
+### 3. Add Kernel Parameters
+
+```bash
+sudo grubby --update-kernel=ALL --args="i2c_hid.dyndbg=+p"
+```
+
+**Purpose:** Enables debug logging for i2c_hid driver (helps with timing issues)
+
+### 4. Increase Polling Rate
+
+File: `/etc/modprobe.d/goodix.conf`
+```
+options i2c_hid poll_interval=2
+```
+
+Rebuild initramfs:
+```bash
+sudo dracut -f
+```
+
+**Purpose:** Higher polling rate = smoother cursor movement
+
+## Verification After Reboot
+
+### Power Management Status:
+```bash
+cat /sys/bus/i2c/devices/i2c-GXTP5440:00/power/control
+```
+**Expected:** `on` (not `auto`)
+
+### Kernel Parameters:
+```bash
+cat /proc/cmdline | grep i2c_hid
+```
+**Expected:** should contain `i2c_hid.dyndbg=+p`
+
+### GNOME Settings:
+```bash
+gsettings list-recursively org.gnome.desktop.peripherals.touchpad
+```
+**Expected:**
+- `speed -0.15`
+- `accel-profile 'flat'`
+
+## Rollback
+
+### Reset GNOME Settings:
+```bash
+gsettings reset org.gnome.desktop.peripherals.touchpad speed
+gsettings reset org.gnome.desktop.peripherals.touchpad accel-profile
+```
+
+### Remove udev Rule:
+```bash
+sudo rm /etc/udev/rules.d/90-goodix-touchpad.rules
+sudo udevadm control --reload-rules
+```
+
+### Remove Kernel Parameters:
+```bash
+sudo grubby --update-kernel=ALL --remove-args="i2c_hid.dyndbg=+p"
+```
+
+### Remove Modprobe Config:
+```bash
+sudo rm /etc/modprobe.d/goodix.conf
+sudo dracut -f
+```
+
+## References
+
+- Ubuntu Bug #1811929: Fix not working Goodix touchpad
+- Ubuntu Bug #1853842: Make Goodix I2C touchpads work
+- Runtime PM on I2C HID causes many issues with minimal power savings
+
+## Alternative: TrackPoint
+
+If touchpad continues to have issues:
+- This laptop has a TrackPoint (TPPS/2 Elan TrackPoint)
+- More precise for text selection
+- No accidental touch input issues
