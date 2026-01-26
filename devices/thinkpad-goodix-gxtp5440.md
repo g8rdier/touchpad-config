@@ -1,8 +1,11 @@
 # Goodix Touchpad Fix - ThinkPad GXTP5440
 
 **Date:** 2026-01-26
-**Device:** ThinkPad with GXTP5440:00 27C6:0F91 Touchpad
+**Tested On:** ThinkPad E14 Gen 7
+**Touchpad:** GXTP5440:00 27C6:0F91 (Goodix I2C)
 **OS:** Fedora 43 Workstation (Wayland)
+
+> **Note:** This fix applies to any laptop with the `GXTP5440:00 27C6:0F91` touchpad, not just this specific ThinkPad model.
 
 ## Problem
 
@@ -13,8 +16,8 @@ Buggy touchpad behavior - cursor jumps or gets stuck when selecting text.
 ### 1. GNOME Touchpad Settings (Wayland)
 
 ```bash
-# Reduced speed for better precision
-gsettings set org.gnome.desktop.peripherals.touchpad speed -0.15
+# Increase speed for comfortable cursor movement
+gsettings set org.gnome.desktop.peripherals.touchpad speed 0.15
 
 # Set acceleration profile to "flat" (more consistent movement)
 gsettings set org.gnome.desktop.peripherals.touchpad accel-profile 'flat'
@@ -78,7 +81,7 @@ cat /proc/cmdline | grep i2c_hid
 gsettings list-recursively org.gnome.desktop.peripherals.touchpad
 ```
 **Expected:**
-- `speed -0.15`
+- `speed 0.15`
 - `accel-profile 'flat'`
 
 ## Rollback
