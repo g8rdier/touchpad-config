@@ -16,14 +16,16 @@ Buggy touchpad behavior - cursor jumps or gets stuck when selecting text.
 ### 1. GNOME Touchpad Settings (Wayland)
 
 ```bash
-# Increase speed for comfortable cursor movement
-gsettings set org.gnome.desktop.peripherals.touchpad speed 0.15
+# Set speed to maximum for fast cursor movement
+gsettings set org.gnome.desktop.peripherals.touchpad speed 1.0
 
-# Set acceleration profile to "flat" (more consistent movement)
-gsettings set org.gnome.desktop.peripherals.touchpad accel-profile 'flat'
+# Set acceleration profile to "adaptive" (faster for quick movements, precise for slow ones)
+gsettings set org.gnome.desktop.peripherals.touchpad accel-profile 'adaptive'
 ```
 
 **Immediately active** - No reboot required
+
+**Note:** The speed range is `-1.0` (slowest) to `1.0` (fastest). If you prefer more consistent movement without acceleration, use `accel-profile 'flat'` instead.
 
 ### 2. Disable Runtime Power Management
 
@@ -81,8 +83,8 @@ cat /proc/cmdline | grep i2c_hid
 gsettings list-recursively org.gnome.desktop.peripherals.touchpad
 ```
 **Expected:**
-- `speed 0.15`
-- `accel-profile 'flat'`
+- `speed 1.0`
+- `accel-profile 'adaptive'`
 
 ## Rollback
 
