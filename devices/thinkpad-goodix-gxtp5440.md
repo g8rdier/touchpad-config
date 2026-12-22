@@ -50,6 +50,8 @@ sudo grubby --update-kernel=ALL --args="i2c_hid.dyndbg=+p"
 
 **Purpose:** Enables debug logging for i2c_hid driver (helps with timing issues)
 
+> **Correction (2026-12-22):** This only turns on debug logging. It does not change the driver's timing or behaviour: every touch report is written to the kernel log (about 1.5 million lines in one boot of 3.5 days on Fedora 45). It is useful only while debugging; remove it with the rollback step below.
+
 ### 4. Increase Polling Rate
 
 File: `/etc/modprobe.d/goodix.conf`
@@ -63,6 +65,12 @@ sudo dracut -f
 ```
 
 **Purpose:** Higher polling rate = smoother cursor movement
+
+> **Correction (2026-12-22):** This has no effect. `i2c_hid` has no `poll_interval` parameter (`modinfo -p i2c_hid` lists none), and the kernel ignores the line at boot:
+> ```
+> i2c_hid: unknown parameter 'poll_interval' ignored
+> ```
+> The touchpad is interrupt-driven over I2C, so there is no polling rate to raise. Remove the file with the rollback step below. Of the fixes on this page, the udev rule of fix 2 is the one that changes the driver's behaviour.
 
 ## Verification After Reboot
 
@@ -116,6 +124,10 @@ sudo dracut -f
 - Ubuntu Bug #1811929: Fix not working Goodix touchpad
 - Ubuntu Bug #1853842: Make Goodix I2C touchpads work
 - Runtime PM on I2C HID causes many issues with minimal power savings
+
+## Touchpad Dead After Resume, TrackPoint Works
+
+Not a Goodix problem: see [Touchpad Dead, TrackPoint Still Works: a Stuck Key](../troubleshooting/touchpad-off-stuck-key.md).
 
 ## Alternative: TrackPoint
 
