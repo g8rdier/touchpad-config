@@ -15,12 +15,21 @@ This repository documents working solutions for common touchpad issues on Linux 
 ### Find Your Device ID
 
 ```bash
-# List all input devices
+# List all input devices (Wayland or X11; needs sudo)
+sudo libinput list-devices
+
+# X11 only
 xinput list
 
 # Or check dmesg for touchpad info
 dmesg | grep -i touchpad
 ```
+
+## Troubleshooting
+
+Problems that are not tied to one device:
+
+- [Touchpad dead, TrackPoint still works: a stuck key](troubleshooting/touchpad-off-stuck-key.md), with [`scripts/held-keys.py`](scripts/held-keys.py) to find the key
 
 ## Contributing
 
@@ -41,6 +50,10 @@ MIT License - See [LICENSE](LICENSE) file for details.
 .
 ├── README.md
 ├── LICENSE
-└── devices/
-    └── thinkpad-goodix-gxtp5440.md
+├── devices/
+│   └── thinkpad-goodix-gxtp5440.md
+├── troubleshooting/
+│   └── touchpad-off-stuck-key.md
+└── scripts/
+    └── held-keys.py
 ```
